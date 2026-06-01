@@ -1,0 +1,106 @@
+# Credit Risk Scoring Configuration
+
+project:
+  name: "credit-risk-scoring"
+  version: "1.0.0"
+  random_state: 42
+
+data:
+  raw_path: "data/raw"
+  processed_path: "data/processed"
+  target_column: "target"
+  id_column: "id"
+  test_size: 0.2
+  validation_size: 0.1
+
+features:
+  categorical:
+    - "employment_type"
+    - "education"
+    - "marital_status"
+    - "gender"
+    - "loan_purpose"
+  numerical:
+    - "age"
+    - "income"
+    - "loan_amount"
+    - "loan_term"
+    - "debt_to_income"
+    - "credit_history_length"
+    - "num_inquiries"
+    - "num_delinquencies"
+    - "credit_utilization"
+    - "monthly_debt"
+    - "monthly_income"
+  engineered:
+    - "loan_to_income"
+    - "monthly_payment"
+    - "income_per_dependent"
+    - "credit_history_per_age"
+
+feature_engineering:
+  iv_threshold: 0.02
+  woe_bins: 10
+  correlation_threshold: 0.85
+  handle_missing: "median"
+  outlier_method: "iqr"
+  outlier_multiplier: 1.5
+
+models:
+  logistic_regression:
+    C: 1.0
+    class_weight: "balanced"
+    max_iter: 1000
+    solver: "lbfgs"
+    penalty: "l2"
+
+  xgboost:
+    n_estimators: 200
+    max_depth: 6
+    learning_rate: 0.1
+    subsample: 0.8
+    colsample_bytree: 0.8
+    scale_pos_weight: 1
+    eval_metric: "auc"
+    early_stopping_rounds: 20
+
+  random_forest:
+    n_estimators: 200
+    max_depth: 12
+    min_samples_split: 10
+    min_samples_leaf: 5
+    class_weight: "balanced"
+    n_jobs: -1
+
+  ensemble:
+    meta_learner: "logistic_regression"
+    cv_folds: 5
+
+scoring_card:
+  base_score: 500
+  pdo: 20
+  odds: 50
+  min_score: 300
+  max_score: 850
+
+evaluation:
+  metrics:
+    - "auc"
+    - "ks"
+    - "gini"
+    - "precision"
+    - "recall"
+    - "f1"
+    - "brier_score"
+  cv_folds: 5
+  threshold_method: "youden"
+
+paths:
+  models: "models"
+  reports: "reports"
+  figures: "reports/figures"
+  logs: "logs"
+
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
